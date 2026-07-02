@@ -1,15 +1,15 @@
-# 🤖 Zenthera Trading Bot
+# Zenthera Trading Bot
 
 > Automated Binance Futures trading bot — Built with Python and python-binance
 
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python)](https://python.org)
 [![python-binance](https://img.shields.io/badge/python--binance-1.0.37-F0B90B?logo=binance)](https://python-binance.readthedocs.io)
-[![Typer](https://img.shields.io/badge/Typer-0.26.8-009688)](https://typer.tiangolo.com)
+[![argparse](https://img.shields.io/badge/CLI-argparse-009688)](https://docs.python.org/3/library/argparse.html)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 ---
 
-## 📋 Table of Contents
+## Table of Contents
 
 - [Overview](#overview)
 - [Features](#features)
@@ -17,15 +17,17 @@
 - [Installation](#installation)
 - [Environment Variables](#environment-variables)
 - [Usage](#usage)
+- [CLI Reference](#cli-reference)
 - [Project Structure](#project-structure)
 - [Validation Rules](#validation-rules)
 - [Logging](#logging)
+- [Testnet Integration Notes](#testnet-integration-notes)
 - [Contributing](#contributing)
 - [License](#license)
 
 ---
 
-## 🎯 Overview
+## Overview
 
 **Zenthera** is a Python-based automated trading bot for Binance Futures. It provides a clean, modular interface for placing and managing futures orders programmatically.
 
@@ -39,36 +41,36 @@
 
 ---
 
-## ✨ Features
+## Features
 
-### 📈 Order Management
+### Order Management
 - **Market Orders** — instant execution at current price
 - **Limit Orders** — execute at a specified price with GTC time-in-force
 - **Futures API** — all orders routed through Binance Futures endpoints
 
-### 🛡️ Validation
+### Validation
 - Symbol must be a USDT trading pair (e.g. `BTCUSDT`)
 - Side must be `BUY` or `SELL`
 - Quantity must be a positive number
 - Price must be a positive number (limit orders)
 
-### 🔐 Authentication
+### Authentication
 - API key and secret loaded securely from `.env`
 - Credentials validated on client initialization
 - Errors raised early with clear messages
 
-### 📋 Logging
+### Logging
 - All order activity written to `logs/trading_bot.log`
 - Structured format with timestamp, level, and message
 - Errors and exceptions captured with full context
 
-### 🖥️ CLI
+### CLI
 - Command-line interface via Typer (in progress)
 - Rich terminal output for readable feedback
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 ```
 Language:       Python 3.10+
@@ -83,7 +85,7 @@ Cryptography:   pycryptodome 3.23.0
 
 ---
 
-## 📦 Installation
+## Installation
 
 ### Prerequisites
 
@@ -115,7 +117,7 @@ python test_connection.py
 
 ---
 
-## 🔑 Environment Variables
+## Environment Variables
 
 Create a `.env` file in the project root:
 
@@ -136,7 +138,7 @@ API_SECRET=your_binance_api_secret
 
 ---
 
-## 🚀 Usage
+## Usage
 
 ### Test API Connection
 
@@ -175,6 +177,47 @@ python debug_account.py
 python debug_futures.py
 ```
 
+### Using the CLI
+
+```bash
+# Place a market order
+python cli.py market --symbol BTCUSDT --side BUY --quantity 0.001
+
+# Place a limit order
+python cli.py limit --symbol BTCUSDT --side SELL --quantity 0.001 --price 120000
+
+# Get help
+python cli.py --help
+python cli.py market --help
+python cli.py limit --help
+```
+
+The CLI prints a formatted request summary before execution and a response summary on success:
+
+```
+Order Request Summary
+---------------------
+Symbol:   BTCUSDT
+Side:     BUY
+Type:     MARKET
+Quantity: 0.001
+Price:    N/A
+
+Order Response
+--------------
+Order ID:          123456789
+Status:            FILLED
+Executed Quantity: 0.001
+Average Price:     65432.10
+```
+
+On failure:
+
+```
+Order Status: FAILED
+Reason:       Binance API Error [-2019]: Margin is insufficient.
+```
+
 ### Using OrderManager in Code
 
 ```python
@@ -200,7 +243,7 @@ manager.place_limit_order(
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 zenthera/
@@ -237,7 +280,7 @@ zenthera/
 
 ---
 
-## ✅ Validation Rules
+## Validation Rules
 
 | Field    | Rule                                         |
 |----------|----------------------------------------------|
@@ -250,7 +293,7 @@ Validation errors raise a `ValueError` with a descriptive message before any API
 
 ---
 
-## 📋 Logging
+## Logging
 
 All activity is written to `logs/trading_bot.log`:
 
@@ -267,7 +310,84 @@ Log levels used:
 
 ---
 
-## 🤝 Contributing
+## CLI Reference
+
+`cli.py` is a standalone command-line interface built with Python's stdlib `argparse`. It wraps the existing `OrderManager` and adds formatted terminal output.
+
+### Market Order
+
+```bash
+python cli.py market --symbol <SYMBOL> --side <BUY|SELL> --quantity <QTY>
+```
+
+| Argument     | Required | Description                   |
+|--------------|----------|-------------------------------|
+| `--symbol`   | ✅       | Trading pair, e.g. `BTCUSDT`  |
+| `--side`     | ✅       | `BUY` or `SELL`               |
+| `--quantity` | ✅       | Positive float, e.g. `0.001`  |
+
+### Limit Order
+
+```bash
+python cli.py limit --symbol <SYMBOL> --side <BUY|SELL> --quantity <QTY> --price <PRICE>
+```
+
+| Argument     | Required | Description                   |
+|--------------|----------|-------------------------------|
+| `--symbol`   | ✅       | Trading pair, e.g. `BTCUSDT`  |
+| `--side`     | ✅       | `BUY` or `SELL`               |
+| `--quantity` | ✅       | Positive float, e.g. `0.001`  |
+| `--price`    | ✅       | Positive float, e.g. `120000` |
+
+### Exit Codes
+
+| Code | Meaning                                 |
+|------|-----------------------------------------|
+| `0`  | Order placed successfully               |
+| `1`  | Validation error, API error, or unknown |
+
+---
+
+## Testnet Integration Notes
+
+This project was originally designed and tested against the **Binance Futures Testnet**, and significant effort was spent on that integration. The following is an honest account of what happened and the current state of testnet compatibility.
+
+### What Was Attempted
+
+- Binance Futures Testnet API keys were generated at [testnet.binancefuture.com](https://testnet.binancefuture.com)
+- The `python-binance` client was configured with `testnet=True` and the Futures Testnet base URL
+- Authentication requests were signed correctly using HMAC-SHA256
+
+### The Problem Encountered
+
+The Binance Futures Testnet exhibited persistent and inconsistent authentication errors (HTTP 401 / API code `-1022: Signature invalid`) that could not be reliably reproduced or resolved. These errors occurred even with correctly signed requests and freshly generated API keys. This is a known instability of the Testnet environment — key expiry, clock drift handling, and endpoint availability on Testnet are significantly less reliable than on production.
+
+### Current State
+
+To validate the full order placement workflow (market orders, limit orders, error handling, logging), **production Binance Futures endpoints were used temporarily** in a controlled manner with minimal quantities.
+
+### Switching Back to Testnet
+
+The architecture is fully compatible with Testnet. Only the `Client` constructor in `bot/client.py` needs to change — no other files are affected:
+
+```python
+# Production (current default)
+self.client = Client(api_key=api_key, api_secret=api_secret)
+
+# Testnet — swap in when using Testnet API keys
+self.client = Client(
+    api_key=api_key,
+    api_secret=api_secret,
+    testnet=True
+)
+self.client.FUTURES_URL = "https://testnet.binancefuture.com"
+```
+
+`orders.py`, `validators.py`, and `cli.py` require zero changes for Testnet.
+
+---
+
+## Contributing
 
 1. **Fork the repository**
 2. **Create a feature branch** (`git checkout -b feature/your-feature`)
@@ -283,20 +403,20 @@ Log levels used:
 
 ---
 
-## 📄 License
+## License
 
 This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
 
 ---
 
-## 👥 Contributors
+## Contributors
 
 - **Sayooj SB** - Developer  
   GitHub: [@SayoojSb](https://github.com/SayoojSb)
 
 ---
 
-## 📞 Support
+## Support
 
 - **Issues:** [GitHub Issues](https://github.com/SayoojSb/zenthera/issues)
 - **Binance API Docs:** [binance-docs.github.io](https://binance-docs.github.io/apidocs/futures/en/)
